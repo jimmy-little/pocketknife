@@ -58,4 +58,4 @@ function header(panel, title, desc) {
   panel.appendChild(el('p', { class: 'tool-desc' }, desc));
 }
 
-module.exports = { basicTransformTool, header };
+module.exports = { basicTransformTool, header, slug };

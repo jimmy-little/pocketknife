@@ -71,7 +71,10 @@ html, body {
 }
 
 #sidebar .tool-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 6px 16px;
   cursor: pointer;
   color: var(--text);
@@ -81,6 +84,34 @@ html, body {
 
 #sidebar .tool-item:hover {
   background: rgba(127,127,127,0.12);
+}
+
+.tool-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-item-info {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-style: italic;
+  font-family: Georgia, serif;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.tool-item-info:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
 }
 
 #sidebar .tool-item.active {
@@ -153,7 +184,7 @@ textarea {
   flex: 1;
 }
 
-textarea.readonly {
+textarea.readonly, input.readonly {
   color: var(--text-dim);
 }
 

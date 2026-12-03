@@ -19,6 +19,7 @@ module.exports = {
   group: 'Encode / Decode',
   name: 'Base64',
   desc: 'Encode or decode Base64 (UTF-8 safe).',
+  automation: { actions: ['Encode', 'Decode'] },
   render(panel) {
     header(panel, 'Base64', this.desc);
     basicTransformTool({

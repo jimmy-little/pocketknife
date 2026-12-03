@@ -17,6 +17,7 @@ module.exports = {
   group: 'Encode / Decode',
   name: 'HTML Entities',
   desc: 'Escape or unescape HTML entities.',
+  automation: { actions: ['Encode', 'Decode'] },
   render(panel) {
     header(panel, 'HTML Entities', this.desc);
     basicTransformTool({

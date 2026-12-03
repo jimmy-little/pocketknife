@@ -15,6 +15,7 @@ module.exports = {
   group: 'Formatters',
   name: 'JSON',
   desc: 'Pretty-print, minify, or validate JSON.',
+  automation: { actions: ['Pretty', 'Minify', 'Validate'] },
   render(panel) {
     header(panel, 'JSON Formatter', this.desc);
     basicTransformTool({

@@ -6,6 +6,7 @@ module.exports = {
   group: 'Encode / Decode',
   name: 'URL',
   desc: 'Encode or decode URLs or URL components.',
+  automation: { actions: ['Encode', 'Decode'], note: 'Uses whichever Component/Full URI mode is currently selected in the tool.' },
   render(panel) {
     header(panel, 'URL Encode / Decode', this.desc);
     basicTransformTool({

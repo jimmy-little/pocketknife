@@ -1,10 +1,6 @@
 const { fakerEN: faker } = require('@faker-js/faker');
 const { el, copyToClipboard } = require('../util');
-const { header } = require('../toolkit');
-
-function slug(s) {
-  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-}
+const { header, slug } = require('../toolkit');
 
 const FIELDS = [
   { group: 'Person', label: 'Full Name', run: () => faker.person.fullName() },
@@ -42,6 +38,12 @@ module.exports = {
   group: 'Text & Data',
   name: 'Fake Data',
   desc: 'Generate realistic fake data (names, emails, addresses, and more) for test fixtures.',
+  automation: {
+    params: [
+      { name: 'field', example: 'email', desc: 'Which field to generate — the field name, lowercased with no spaces/punctuation (e.g. fullname, email, phonenumber, creditcardnumber)' },
+      { name: 'count', example: '10', desc: 'How many to generate (default 10, max 500)' }
+    ]
+  },
   render(panel) {
     header(panel, 'Fake Data', this.desc);
 

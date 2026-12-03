@@ -1,4 +1,5 @@
 const { el } = require('./util');
+const { renderAutomationDocs } = require('./docs');
 
 const tools = [
   require('./tools/json'),
@@ -29,7 +30,15 @@ function main() {
   GROUP_ORDER.forEach((group) => {
     sidebar.appendChild(el('div', { class: 'group-label' }, group));
     tools.filter((t) => t.group === group).forEach((tool) => {
-      const item = el('a', { class: 'tool-item', onclick: () => select(tool.id) }, tool.name);
+      const rowChildren = [el('span', { class: 'tool-item-label' }, tool.name)];
+      if (tool.automation) {
+        rowChildren.push(el('span', {
+          class: 'tool-item-info',
+          title: 'Automation (URL scheme / script)',
+          onclick: (e) => { e.stopPropagation(); showDocs(tool); }
+        }, 'i'));
+      }
+      const item = el('a', { class: 'tool-item', onclick: () => select(tool.id) }, rowChildren);
       items[tool.id] = item;
       sidebar.appendChild(item);
     });
@@ -45,6 +54,12 @@ function main() {
     if (deepLinkParams && typeof panel.deepLinkRun === 'function') {
       panel.deepLinkRun(deepLinkParams);
     }
+  }
+
+  function showDocs(tool) {
+    Object.values(items).forEach((n) => n.classList.remove('active'));
+    panel.innerHTML = '';
+    renderAutomationDocs(panel, tool, { onBack: () => select(tool.id) });
   }
 
   select(tools[0].id);

@@ -6,6 +6,13 @@ module.exports = {
   group: 'Text & Data',
   name: 'UUID Generator',
   desc: 'Generate random (v4) UUIDs, optionally wrapped in a prefix/suffix.',
+  automation: {
+    params: [
+      { name: 'count', example: '50', desc: 'How many to generate (default 5, max 500)' },
+      { name: 'prefix', example: 'urn:uuid:', desc: 'Text before each UUID (optional)' },
+      { name: 'suffix', example: '.json', desc: 'Text after each UUID (optional)' }
+    ]
+  },
   render(panel) {
     header(panel, 'UUID Generator', this.desc);
 

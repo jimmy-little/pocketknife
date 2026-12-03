@@ -9,6 +9,7 @@ module.exports = {
   group: 'Formatters',
   name: 'SQL',
   desc: 'Pretty-print SQL for a chosen dialect.',
+  automation: { actions: ['Format'], note: 'Formats using whichever dialect is currently selected in the tool.' },
   render(panel) {
     header(panel, 'SQL Formatter', this.desc);
     basicTransformTool({

@@ -43,6 +43,7 @@ module.exports = {
   group: 'Formatters',
   name: 'XML',
   desc: 'Pretty-print or minify XML.',
+  automation: { actions: ['Format', 'Minify'] },
   render(panel) {
     header(panel, 'XML Formatter', this.desc);
     basicTransformTool({
