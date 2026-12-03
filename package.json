@@ -1,0 +1,38 @@
+{
+  "name": "pocketknife",
+  "productName": "Pocketknife",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local developer utility toolbox (DevUtils replacement)",
+  "main": "main.js",
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "blueimp-md5": "^2.19.0",
+    "diff": "^7.0.0",
+    "sql-formatter": "^15.4.0"
+  },
+  "build": {
+    "appId": "com.jimmy.pocketknife",
+    "productName": "Pocketknife",
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": "dmg"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer/**",
+      "style.css"
+    ]
+  }
+}

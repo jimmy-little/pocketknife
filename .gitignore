@@ -1,0 +1,5 @@
+node_modules/
+renderer/
+dist/
+*.dmg
+.DS_Store
