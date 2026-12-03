@@ -23,6 +23,14 @@
   "build": {
     "appId": "com.jimmy.pocketknife",
     "productName": "Pocketknife",
+    "protocols": [
+      {
+        "name": "Pocketknife URL",
+        "schemes": [
+          "pocketknife"
+        ]
+      }
+    ],
     "mac": {
       "category": "public.app-category.developer-tools",
       "target": "dmg"

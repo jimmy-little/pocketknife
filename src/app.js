@@ -14,6 +14,7 @@ const tools = [
   require('./tools/case'),
   require('./tools/hash'),
   require('./tools/uuid'),
+  require('./tools/faker'),
   require('./tools/lorem')
 ];
 
@@ -34,15 +35,23 @@ function main() {
     });
   });
 
-  function select(id) {
+  function select(id, deepLinkParams) {
+    if (!items[id]) return;
     Object.values(items).forEach((n) => n.classList.remove('active'));
     items[id].classList.add('active');
     panel.innerHTML = '';
     const tool = tools.find((t) => t.id === id);
     tool.render(panel);
+    if (deepLinkParams && typeof panel.deepLinkRun === 'function') {
+      panel.deepLinkRun(deepLinkParams);
+    }
   }
 
   select(tools[0].id);
+
+  if (window.pocketknife && window.pocketknife.onDeepLink) {
+    window.pocketknife.onDeepLink(({ toolId, params }) => select(toolId, params));
+  }
 }
 
 document.addEventListener('DOMContentLoaded', main);

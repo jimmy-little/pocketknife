@@ -34,5 +34,13 @@ module.exports = {
     panel.appendChild(el('div', { class: 'col' }, [el('label', {}, 'UUIDs'), output]));
 
     run();
+
+    // Deep-link support (pocketknife://tool/uuid?count=50&prefix=...&suffix=...)
+    panel.deepLinkRun = ({ count: n, prefix: p, suffix: s } = {}) => {
+      if (n != null) count.value = n;
+      if (p != null) prefix.value = p;
+      if (s != null) suffix.value = s;
+      run();
+    };
   }
 };

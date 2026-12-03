@@ -1,5 +1,9 @@
 const { el, copyToClipboard, flashStatus } = require('./util');
 
+function slug(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
 // Shared layout for "paste text in, pick an action, get text out" tools
 // (JSON/XML/SQL formatters, base64, URL encode/decode, HTML entities...).
 function basicTransformTool({ inputLabel = 'Input', outputLabel = 'Output', actions, extraControls, placeholder }) {
@@ -10,19 +14,18 @@ function basicTransformTool({ inputLabel = 'Input', outputLabel = 'Output', acti
 
     const extra = typeof extraControls === 'function' ? extraControls() : null;
 
+    function runAction(action) {
+      try {
+        output.value = action.run(input.value, extra ? extra.getValue() : null);
+        flashStatus(status, action.successLabel || 'Done', true);
+      } catch (err) {
+        output.value = '';
+        flashStatus(status, err.message || 'Error', false);
+      }
+    }
+
     const toolbarChildren = actions.map((a) =>
-      el('button', {
-        class: a.secondary ? 'secondary' : '',
-        onclick: () => {
-          try {
-            output.value = a.run(input.value, extra ? extra.getValue() : null);
-            flashStatus(status, a.successLabel || 'Done', true);
-          } catch (err) {
-            output.value = '';
-            flashStatus(status, err.message || 'Error', false);
-          }
-        }
-      }, a.label)
+      el('button', { class: a.secondary ? 'secondary' : '', onclick: () => runAction(a) }, a.label)
     );
 
     if (extra) toolbarChildren.push(extra.el);
@@ -39,6 +42,14 @@ function basicTransformTool({ inputLabel = 'Input', outputLabel = 'Output', acti
     ]));
 
     input.focus();
+
+    // Deep-link support (pocketknife:// URLs from Raycast/Shortcuts/etc.):
+    // drop in the given text and run the named action, defaulting to the first.
+    panel.deepLinkRun = ({ input: text, action: actionName } = {}) => {
+      if (text != null) input.value = text;
+      const match = actions.find((a) => slug(a.label) === slug(actionName)) || actions[0];
+      if (match) runAction(match);
+    };
   };
 }
 
