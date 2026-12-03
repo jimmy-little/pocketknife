@@ -16,6 +16,7 @@
     "esbuild": "^0.24.0"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "blueimp-md5": "^2.19.0",
     "diff": "^7.0.0",
     "sql-formatter": "^15.4.0"
