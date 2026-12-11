@@ -27,7 +27,7 @@ function parseCsv(text) {
 
 function escapeCsvField(value) {
   const str = String(value);
-  if (/[",\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+  if (/[",\r\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
   return str;
 }
 
@@ -49,23 +49,71 @@ function csvToJson(text) {
   return JSON.stringify(objects, null, 2);
 }
 
+function isPlainObject(v) {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+// Flatten nested objects into dotted keys: {a:{b:1}} -> {'a.b': 1}.
+// Arrays and empty objects are kept as values (stringified later).
+function flattenObject(obj, prefix = '', out = {}) {
+  Object.keys(obj).forEach((key) => {
+    const path = prefix ? prefix + '.' + key : key;
+    const value = obj[key];
+    if (isPlainObject(value) && Object.keys(value).length > 0) flattenObject(value, path, out);
+    else out[path] = value;
+  });
+  return out;
+}
+
+// For a wrapper object (e.g. a GraphQL response), find the array of objects
+// that most likely holds the records: the longest one, shallowest on ties.
+// Top-level "errors" is skipped; it is metadata, not records.
+function findRecordsArray(root) {
+  let best = null;
+  (function walk(node, depth) {
+    if (Array.isArray(node)) {
+      if (node.length > 0 && node.every(isPlainObject)) {
+        if (!best || node.length > best.arr.length || (node.length === best.arr.length && depth < best.depth)) {
+          best = { arr: node, depth };
+        }
+      }
+      return;
+    }
+    if (isPlainObject(node)) {
+      Object.keys(node).forEach((k) => {
+        if (depth === 0 && k === 'errors') return;
+        walk(node[k], depth + 1);
+      });
+    }
+  })(root, 0);
+  return best && best.arr;
+}
+
 function jsonToCsv(text) {
   const parsed = JSON.parse(text);
-  const arr = Array.isArray(parsed) ? parsed : [parsed];
+  let arr;
+  if (Array.isArray(parsed)) arr = parsed;
+  else if (isPlainObject(parsed)) arr = findRecordsArray(parsed) || [parsed];
+  else throw new Error('Expected a JSON array of objects');
   if (arr.length === 0) return '';
-  if (arr.some((item) => typeof item !== 'object' || item === null || Array.isArray(item))) {
+  if (!arr.every(isPlainObject)) {
     throw new Error('Expected a JSON array of objects');
   }
 
+  const rows = arr.map((obj) => flattenObject(obj));
   const columns = [];
   const seen = new Set();
-  arr.forEach((obj) => Object.keys(obj).forEach((key) => {
+  rows.forEach((row) => Object.keys(row).forEach((key) => {
     if (!seen.has(key)) { seen.add(key); columns.push(key); }
   }));
 
-  const lines = [columns.map(escapeCsvField).join(',')];
-  arr.forEach((obj) => {
-    lines.push(columns.map((col) => escapeCsvField(stringifyCell(obj[col]))).join(','));
+  // A null/empty value for an object that is populated in other rows (e.g.
+  // parent: null) would add a stray "parent" column beside "parent.name": drop it.
+  const cols = columns.filter((c) => !columns.some((o) => o.startsWith(c + '.')));
+
+  const lines = [cols.map(escapeCsvField).join(',')];
+  rows.forEach((row) => {
+    lines.push(cols.map((col) => escapeCsvField(stringifyCell(row[col]))).join(','));
   });
   return lines.join('\n');
 }
